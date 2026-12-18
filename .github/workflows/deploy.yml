@@ -28,4 +28,4 @@ jobs:
       - name: Run Docker Compose
         run: |
           docker compose up -d --build
-          coder image prune -f
+          docker image prune -f
