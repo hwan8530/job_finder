@@ -1,0 +1,42 @@
+{
+  "data": [{  "source": "sample",
+    "sourceId": "1",
+    "company": "sample company",
+    "title": "BE SAMPLE",
+    "url": "http://localhost:8080",
+    "location": "서울특별시 구로구",
+    "address": "가상주소",
+    "employment": "정규직",
+    "tasks" : "백엔드 개발자",
+    "requirements" : "Java, Spring",
+    "preferred" : "실무 경험 우대",
+    "extra" : "병역 면제 혹 군필"},
+    {
+      "source": "sample",
+      "sourceId": "2",
+      "company": "sample company",
+      "title": "FE SAMPLE",
+      "url": "http://localhost:8080",
+      "location": "서울특별시 구로구",
+      "address": "가상주소",
+      "employment": "정규직",
+      "tasks" : "프론트엔드 개발자",
+      "requirements" : "Vue",
+      "preferred" : "실무 경험 우대",
+      "extra" : "병역 면제 혹 군필"
+    },
+    {  "source": "sample_another",
+      "sourceId": "1",
+      "company": "another company",
+      "title": "FULLSTACK SAMPLE",
+      "url": "http://localhost:8080",
+      "location": "서울특별시 구로구",
+      "address": "가상주소",
+      "employment": "정규직",
+      "tasks" : "풀스택 개발자",
+      "requirements" : "Java, Spring, Vue",
+      "preferred" : "실무 경험 우대",
+      "extra" : "병역 면제 혹 군필"}
+  ]
+
+}
