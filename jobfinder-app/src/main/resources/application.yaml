@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: jobfinder
+  docker:
+    compose:
+      # bootRun 실행 폴더가 jobfinder-app/이라 루트의 compose.yaml을 직접 가리킴
+      file: ../compose.yaml

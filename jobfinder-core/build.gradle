@@ -1,0 +1,18 @@
+// 순수 Java 모듈: Spring 의존성을 넣지 않음
+plugins {
+	id 'java-library'
+	id 'io.spring.dependency-management'
+}
+
+// 라이브러리 버전만 Spring Boot에 맞춤(Spring 자체를 가져오지는 않음)
+dependencyManagement {
+	imports {
+		mavenBom org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES
+	}
+}
+
+dependencies {
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testImplementation 'org.assertj:assertj-core'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
