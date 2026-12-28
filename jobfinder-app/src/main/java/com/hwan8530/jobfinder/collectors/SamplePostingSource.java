@@ -1,11 +1,9 @@
 package com.hwan8530.jobfinder.collectors;
 
-import com.hwan8530.jobfinder.core.Body;
-import com.hwan8530.jobfinder.core.Experience;
-import com.hwan8530.jobfinder.core.Place;
-import com.hwan8530.jobfinder.core.Posting;
-import com.hwan8530.jobfinder.core.PostingSource;
-import java.io.File;
+import com.hwan8530.jobfinder.core.posting.Body;
+import com.hwan8530.jobfinder.core.posting.Place;
+import com.hwan8530.jobfinder.core.posting.Posting;
+import com.hwan8530.jobfinder.core.posting.PostingSource;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;

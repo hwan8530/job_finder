@@ -1,4 +1,4 @@
-package com.hwan8530.jobfinder.core;
+package com.hwan8530.jobfinder.core.posting;
 
 import java.util.Objects;
 

@@ -1,7 +1,7 @@
 create table postings (
     id bigint generated always as identity primary key,
     posting_key text UNIQUE,
-    sig text not null,
+    sig text,
     source text,
     company text,
     title text,
@@ -13,7 +13,7 @@ create table postings (
     fit_score int,
     status text not null default '미작성',
     status_by text,
-    status_at text,
+    status_at timestamptz,
     note text
 );
 
@@ -35,6 +35,6 @@ create table analysis (
     content_hash text not null,
     criteria_hash text not null,
     analyzed_at date not null,
-    result date not null,
+    result jsonb not null,
     snapshot text
 );
