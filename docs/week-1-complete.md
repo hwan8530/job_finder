@@ -16,6 +16,8 @@
 | `jobfinder-app/…/common/JacksonConfig.java`(삭제) | 모르는 필드를 무시하려고 `JsonMapper` 빈을 새로 정의함 | Jackson 3는 `FAIL_ON_UNKNOWN_PROPERTIES`가 기본으로 꺼져 있음. 빈을 새로 정의하면 Boot의 빈을 대신함 | 지움. 바꿀 설정이 생기면 `JsonMapperBuilderCustomizer` | 12/28 |
 | `jobfinder-core/…/core/posting/PostingSource.java` | 인터페이스에 요청 간격 상수(`DELAY`, `HOST_DELAY`)를 넣음 | 사이트 호스트가 공개 저장소에 들어감(완료 기준 1-6). 간격은 HTTP를 쓰는 쪽의 정책이고, 인터페이스 필드는 전역 상태가 됨 | `name()`과 `collect()`만 남김. 커밋 기록에도 사이트 주소 없음 | 12/29 |
 | `jobfinder-app/build.gradle` | Security 의존성이 남아 있었음 | 설정 없이 두면 모든 API가 로그인을 요구해 조회 테스트가 401 | 뺌 | 12/28 |
+| `jobfinder-app/…/JobfinderApplication.java` | 앱 클래스에 `@ConfigurationProperties`를 붙임 (지적 2회) | 다른 설정 클래스를 등록하지 않아 수집기 설정 빈이 없었음 | `@ConfigurationPropertiesScan` | 12/29 |
+| `settings.gradle`, `build.gradle`, `jobfinder-app/build.gradle`, `jobfinder-core/build.gradle` | Gradle 스크립트가 Groovy였고 수집기 저장소는 Kotlin(`.kts`) | 두 저장소의 문법이 달라 설정을 옮기거나 비교하기 어려움 | 네 파일을 `.kts`로 바꿈(Claude가 변환, 사용자 요청). 내용은 그대로. `subprojects` 안에서는 `configure<JavaPluginExtension>`으로 씀. 빌드는 사용자 PC에서 확인 필요 | 12/29 |
 
 ## DB·엔티티·API
 
@@ -42,6 +44,7 @@
 | 12/28 중간 | 보완 필요 | 1-6 통과(공개 저장소에 사이트 정보 없음). 저장·페이지 조회·테스트 미구현 |
 | 12/29 16:31 | 보완 필요 | `PostingSource` 상수 제거 확인. `@ConfigurationProperties` 위치 문제 새로 발견. 엔티티·저장·조회는 12/30·12/31 예정 |
 | 12/29 17:16 | 보완 필요 | 이 저장소의 변경 없음. 설정 클래스 등록이 그대로 남음 |
+| 12/29 21:59 | 보완 필요 | `@ConfigurationPropertiesScan`으로 설정 등록 해결(커밋 전). 엔티티·저장·조회는 12/30·12/31 예정 |
 
 ## 배운 점
 

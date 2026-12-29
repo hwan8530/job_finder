@@ -2,9 +2,9 @@ package com.hwan8530.jobfinder;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
-@ConfigurationProperties
+@ConfigurationPropertiesScan
 @SpringBootApplication
 public class JobfinderApplication {
 
