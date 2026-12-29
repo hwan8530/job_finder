@@ -1,0 +1,51 @@
+# 1주차 완료한 것 (공개 저장소)
+
+1주차(수집·저장·조회)에서 방향이 어긋났다가 바로잡은 것을 적는다. 남은 일은 `week-1.md`에 있고, 그 문서가 비면 이 문서가 1주차 회고가 된다.
+
+- 파일 칸의 `…`는 `src/main/java/com/hwan8530/jobfinder`를 줄인 것
+- 확인일은 Claude 검사에서 고쳐진 것을 확인한 날
+
+## 구조·빌드
+
+| 파일 | 문제였던 것 | 이유 | 고친 방법 | 확인일 |
+| --- | --- | --- | --- | --- |
+| `.github/workflows/deploy.yml`(삭제), `ci.yml` | self-hosted 러너로 배포하는 워크플로가 있었고 테스트를 건너뜀 | 공개 저장소는 누구나 PR을 올릴 수 있어 그 코드가 배포용 기기에서 실행될 수 있음 | `deploy.yml`을 지우고 GitHub 러너에서 빌드·테스트만 하는 `ci.yml`을 둠 | 12/28 |
+| `jobfinder-core/…/core/common/http.java`(삭제) | HTTP 클라이언트를 core에 static 클래스로 둠 | core는 공고 모델과 판단 규칙만 두는 순수 Java 모듈. static 호출은 테스트에서 가짜 서버로 바꿀 수 없음 | 지움 | 12/28 |
+| `jobfinder-app/…/common/Http.java`(삭제) | `java.net.http.HttpClient` 빈을 주입받는 `Http` 컴포넌트 | 빈을 만드는 곳이 없어 앱이 뜨지 않고, `MockRestServiceServer`를 붙일 수 없으며, 200이 아니면 무조건 예외 | 지우고 수집기가 Boot의 `RestClient.Builder`를 주입받게 함 | 12/28 |
+| `jobfinder-app/build.gradle` | `jar { enabled = false }` | 다른 빌드가 app을 라이브러리로 가져갈 수 없음 | 설정을 지움 | 12/28 |
+| `jobfinder-app/…/common/JacksonConfig.java`(삭제) | 모르는 필드를 무시하려고 `JsonMapper` 빈을 새로 정의함 | Jackson 3는 `FAIL_ON_UNKNOWN_PROPERTIES`가 기본으로 꺼져 있음. 빈을 새로 정의하면 Boot의 빈을 대신함 | 지움. 바꿀 설정이 생기면 `JsonMapperBuilderCustomizer` | 12/28 |
+| `jobfinder-core/…/core/posting/PostingSource.java` | 인터페이스에 요청 간격 상수(`DELAY`, `HOST_DELAY`)를 넣음 | 사이트 호스트가 공개 저장소에 들어감(완료 기준 1-6). 간격은 HTTP를 쓰는 쪽의 정책이고, 인터페이스 필드는 전역 상태가 됨 | `name()`과 `collect()`만 남김. 커밋 기록에도 사이트 주소 없음 | 12/29 |
+| `jobfinder-app/build.gradle` | Security 의존성이 남아 있었음 | 설정 없이 두면 모든 API가 로그인을 요구해 조회 테스트가 401 | 뺌 | 12/28 |
+
+## DB·엔티티·API
+
+| 파일 | 문제였던 것 | 이유 | 고친 방법 | 확인일 |
+| --- | --- | --- | --- | --- |
+| `jobfinder-app/src/main/resources/db/migration/V1__init.sql` | `analysis.result`가 `date` | 판단 결과 JSON을 담는 칸 | `jsonb` | 12/28 |
+| `V1__init.sql` | `postings.status_at`이 `text` | 문자열로는 정렬·비교를 할 수 없음 | `timestamptz` | 12/28 |
+| `V1__init.sql`, `jobfinder-app/…/posting/PostingEntity.java` | `sig`가 `not null`인데 1주차에는 계산하지 않음 | 저장하는 순간 실패함 | `not null`을 뺌. 2주차에 V2로 채운 뒤 다시 검. V1을 고쳤으므로 로컬 DB 볼륨을 지움(`podman compose down -v`) | 12/28 |
+| `jobfinder-app/…/posting/PostingRepository.java` | record `Posting`을 엔티티로 씀 | record는 JPA 엔티티가 될 수 없음 | `JpaRepository<PostingEntity, Long>`, `findByPostingKey()` | 12/28 |
+| `jobfinder-app/…/posting/PostingEntity.java` | `@Id` 생성 전략이 없고 `deadLine`이 `dead_line` 열을 찾음 | 저장과 조회가 실패함 | `@GeneratedValue(strategy = IDENTITY)`, `@Column(name = "deadline")` | 12/28 |
+| `jobfinder-app/…/posting/PostingController.java` 등 | 조회 API가 없었음 | — | `GET /list` 전체 목록 조회가 동작함(페이지 응답은 `week-1.md`에 남음) | 12/28 |
+
+## 이름 규칙
+
+| 파일 | 문제였던 것 | 이유 | 고친 방법 | 확인일 |
+| --- | --- | --- | --- | --- |
+| `jobfinder-core/…/core/common/http.java`(삭제) | 클래스 이름이 소문자 | Java 관례는 대문자로 시작 | 클래스를 지워 해결 | 12/28 |
+| `jobfinder-core/…/core/posting/Deadline.java`, `Experience.java` | snake_case 필드(`always_open`, `min_exp`·`max_exp`) | record는 필드 이름이 곧 접근자 이름 | `alwaysOpen`, `min`·`max` | 12/28 |
+
+## 검사 기록
+
+| 검사 | 판정 | 메모 |
+| --- | --- | --- |
+| 12/28 중간 | 보완 필요 | 1-6 통과(공개 저장소에 사이트 정보 없음). 저장·페이지 조회·테스트 미구현 |
+| 12/29 16:31 | 보완 필요 | `PostingSource` 상수 제거 확인. `@ConfigurationProperties` 위치 문제 새로 발견. 엔티티·저장·조회는 12/30·12/31 예정 |
+| 12/29 17:16 | 보완 필요 | 이 저장소의 변경 없음. 설정 클래스 등록이 그대로 남음 |
+
+## 배운 점
+
+- core에 무엇을 둘지는 "Spring이 없는가"가 아니라 "사이트와 무관하게 쓰이는 규칙과 모델인가"로 정한다.
+- 도메인 모델(record)과 저장 모델(JPA 엔티티)은 나눈다. 엔티티는 값이 바뀌는 칸만 메서드로 고치게 한다.
+- 라이브러리 기본값은 버전마다 바뀐다(Jackson 2 → 3). 설정을 넣기 전에 지금 기본값을 확인한다.
+- 테스트할 수 있는 구조인지(가짜 서버를 끼울 수 있는지)를 클래스를 만들 때부터 따진다.
