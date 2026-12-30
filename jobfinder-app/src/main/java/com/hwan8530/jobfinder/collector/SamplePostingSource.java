@@ -1,4 +1,4 @@
-package com.hwan8530.jobfinder.collectors;
+package com.hwan8530.jobfinder.collector;
 
 import com.hwan8530.jobfinder.core.posting.Body;
 import com.hwan8530.jobfinder.core.posting.Place;

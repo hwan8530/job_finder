@@ -2,64 +2,63 @@
 
 해야 할 것만 적는다. 끝나면 지우고 `week-1-complete.md`로 옮긴다.
 
-- 기준: 2026-12-29 21:59 작업 파일
+- 기준: 2026-12-30 16:09 작업 파일
 - 수집기 쪽은 수집기 저장소에 따로 기록함
 - `…` = `src/main/java/com/hwan8530/jobfinder`
 - **반복 N회** = 같은 원인으로 검사에서 지적된 횟수
 
-## 1. `PostingEntity`에 값을 넣고 고칠 수 있게 (12/30)
-
-`jobfinder-app/…/posting/PostingEntity.java`
-
-엔티티는 `postings` 테이블의 한 줄을 Java 객체로 옮긴 것. 지금은 칸(필드)만 있고 값을 넣을 방법이 없어 저장을 시작할 수 없음.
-
-### 1-1. `statusAt` 타입
-
-- 지금: DB 칸은 날짜+시각+시간대(`timestamptz`), Java 필드는 날짜만(`LocalDate`)
-- 문제: 저장하면 시각이 00:00으로 들어가고, 읽으면 시각이 잘림
-- 방향: `OffsetDateTime`(날짜+시각+시간대)
-
-### 1-2. 객체를 만드는 세 가지 길
-
-| 만드는 상황 | 누가 부르나 | 만들 것 |
-| --- | --- | --- |
-| DB에서 읽어 올 때 | JPA(Hibernate) | 빈 생성자 `protected PostingEntity() {}` |
-| 처음 보는 공고를 저장할 때 | 저장 Service | `static PostingEntity from(Posting p)` |
-| 이미 있는 공고를 다시 수집했을 때 | 저장 Service | `void updateFrom(Posting p)` |
-
-- 빈 생성자: JPA는 빈 객체를 먼저 만든 뒤 칸을 채움. 다른 코드가 빈 객체를 만들지 못하게 `protected`
-- `from`: `Posting`의 값을 엔티티 칸에 옮겨 새 줄을 만듦
-- `updateFrom`: 제목·마감처럼 사이트에서 바뀔 수 있는 칸만 덮어씀. `status` 같은 사용자가 정한 칸은 건드리지 않음
-- setter를 열지 않는 이유: 어디서든 `setStatus(…)`를 부를 수 있으면 값이 바뀐 곳을 찾기 어려움. 바꾸는 길을 위 두 메서드로 좁힘
-
-### 1-3. `status` 기본값
-
-- 지금: 필드 `status`에 값이 없음(`null`). DB에는 `default '미작성'`이 있음
-- 문제: DB 기본값은 INSERT에서 그 칸을 **빼면** 쓰임. Hibernate는 모든 칸을 넣으므로 `status = null`을 직접 넣고, `not null` 제약에 걸려 저장이 실패함
-- 방향: Java 쪽에서 처음부터 넣음. 필드에 `= "미작성"` 또는 `from()` 안에서
-
-## 2. 수집기 설정 파일 불러오기
+## 1. 수집기 설정이 불러와지지 않음 (반복 5회)
 
 `jobfinder-app/src/main/resources/application.yaml`
 
-- 지금: 수집기 저장소가 같은 이름의 `application.yaml`을 두어 이 파일이 가려짐
-- 방향: 이 파일에 `spring.config.import: optional:classpath:collectors.yaml`을 넣음. 수집기 쪽은 `collectors.yaml`로 이름을 바꿈. `optional:`이라 이 저장소만으로 CI를 돌려도 문제없음
+- 지금: `import:` 아래에 `optional: classpath:collectors.yaml`로 씀. YAML에서는 `optional`이라는 키가 생겨 `spring.config.import.optional`이 되고, Spring은 이것을 import로 읽지 않음
+- 결과: `collectors.yaml`이 안 읽혀 `site-a.base`가 null, 요청 간격이 0
+- 방향: 한 줄 값으로 `import: "optional:classpath:collectors.yaml"`(따옴표 권장)
+- 확인: 앱 시작 로그에서 `collectors.yaml`을 읽었는지(설정 파일 탭 7절)
 
-## 3. 저장 메서드 (12/30, 완료 기준 1-1)
+## 2. `makeSig`·`normCompany`가 원본과 다른 값을 냄 (반복 6회, Python 표현을 옮기며 동작이 바뀜)
 
-`jobfinder-app/…/posting/PostingService.java`
+`jobfinder-core/…/core/common/util/StringUtils.java`
 
-- 지금: 없음
-- 방향: `saveAll(List<Posting>)`. `findByPostingKey`로 있으면 `updateFrom`, 없으면 `from`. `@Transactional`이면 변경 감지로 반영
+- 지금
+  - `replaceFirst`를 씀. Python `re.sub`는 **모두** 바꿈. 첫 번째만 지워 공백·`corp` 등이 남음
+    - `주식회사 우아한 형제들` → 원본 `우아한형제들`, 지금 `우아한 형제들`
+    - `ABC Corp.` → 원본 `abc`, 지금 `abccorp.`
+  - `"\bsw\b"`: 자바 문자열에서 `\b`는 백스페이스 글자. 정규식 `\b`는 `\\b`
+  - `SIG_NOISE`에 플래그가 없음(`\bjunior\b`, `\d`가 원본과 다르게 동작할 수 있음)
+  - `CO_ALIAS`(회사 별칭) 변환이 없음
+- 방향
+  - `replaceFirst` → `replaceAll`(또는 컴파일한 `Pattern`의 `matcher().replaceAll`)
+  - `\\bsw\\b`, `SIG_NOISE`에도 `FLAGS`
+  - `normCompany` 끝에 별칭 `Map` 조회
+  - 2주차 정답 `expectedSig`로 테스트를 먼저 만들어 확인
 
-## 4. 페이지 조회 (12/31, 완료 기준 1-3)
+## 3. `updateFrom`이 바꾸는 칸이 원본보다 적음
 
-`jobfinder-app/…/posting/PostingController.java`, `PostingService.java`, `PostingDTO.java`
+`jobfinder-app/…/posting/PostingEntity.java`
 
-- 지금: `GET /list`가 전체 목록을 돌려줌. 응답 필드 `company_name`
-- 방향: `GET /postings?page=0&size=20`, `Pageable` → `findAll(pageable).map(PostingTitle::from)`. 필드는 `companyName`
+- 지금: `title`, `deadline`만 바꿈
+- 원본(`upsert_seen`): `sig`, `company`, `title`, `url`, `location`, `deadline`을 새 값으로. `status`·`note` 같은 사용자 칸은 그대로
+- 방향: 위 칸을 모두 갱신. 제목이 바뀌면 `sig`도 다시 계산
+- `note`는 사용자가 적는 메모라 수집 값으로 덮지 않음(코드 주석의 질문)
+
+## 4. 조회 API 정리
+
+`jobfinder-app/…/posting/PostingController.java`, `PostingDTO.java`
+
+- 지금
+  - `@RequestParam page`·`size`와 `Pageable`을 함께 받음. 두 값은 `Pageable`이 이미 읽으므로 쓰이지 않음
+  - 응답 필드 `company_name`(snake_case)
+  - `GET /list`가 남아 있음
+- 방향: `Pageable`만 받음, `companyName`, `/list`와 `getAllPostingTitle()` 삭제
+
+## 5. 테스트 (완료 기준 1-1~1-5)
+
+- 1-1 `saveAll` 두 번 저장, 1-3 `@WebMvcTest`, `contextLoads`가 DB 없이 실패하지 않게
+- 시나리오: 같은 목록 두 번 저장 → 행 수 그대로, 제목 바뀐 공고 → 수정, 사용자 칸(`status`) 보존, 페이지 크기·순서
 
 ## 선택
 
-- `PostingEntity`의 `deadLine` → `deadline`이면 `@Column(name = …)`이 필요 없음
-- `Posting.java`, `PostingSource.java`의 diff가 파일 전체로 보임(줄바꿈 문자). `.gitattributes`에 `* text=auto eol=lf`
+- `firstSeen = LocalDate.now()`는 서버 시간대를 따름. 맥 컨테이너가 UTC면 밤 9시 이후 날짜가 하루 어긋남 → `LocalDate.now(ZoneId.of("Asia/Seoul"))` 또는 `Clock` 주입
+- `Page`를 그대로 JSON으로 돌려주면 Spring Data가 경고를 남김 → 응답 DTO로 감싸거나 `@EnableSpringDataWebSupport(pageSerializationMode = VIA_DTO)`
+- `saveAll`에서 이미 있는 엔티티는 `save()` 없이도 반영됨(변경 감지). 지워도 됨

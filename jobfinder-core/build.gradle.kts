@@ -14,6 +14,7 @@ dependencyManagement {
 }
 
 dependencies {
+	implementation("org.jsoup:jsoup:1.24.1")
 	testImplementation("org.junit.jupiter:junit-jupiter")
 	testImplementation("org.assertj:assertj-core")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")

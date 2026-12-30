@@ -7,7 +7,7 @@ public class PostingDTO {
 
   public record GetPostingList(List<PostingTitle> postingList) {}
 
-  public record PostingTitle(Long id, String title, String company_name){
+  public record PostingTitle(Long id, String title, String companyName){
     public static PostingTitle from(PostingEntity posting) {
       return new PostingTitle(
           posting.getId(),

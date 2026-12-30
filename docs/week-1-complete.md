@@ -18,6 +18,10 @@
 | `jobfinder-app/build.gradle` | Security 의존성이 남아 있었음 | 설정 없이 두면 모든 API가 로그인을 요구해 조회 테스트가 401 | 뺌 | 12/28 |
 | `jobfinder-app/…/JobfinderApplication.java` | 앱 클래스에 `@ConfigurationProperties`를 붙임 (지적 2회) | 다른 설정 클래스를 등록하지 않아 수집기 설정 빈이 없었음 | `@ConfigurationPropertiesScan` | 12/29 |
 | `settings.gradle`, `build.gradle`, `jobfinder-app/build.gradle`, `jobfinder-core/build.gradle` | Gradle 스크립트가 Groovy였고 수집기 저장소는 Kotlin(`.kts`) | 두 저장소의 문법이 달라 설정을 옮기거나 비교하기 어려움 | 네 파일을 `.kts`로 바꿈(Claude가 변환, 사용자 요청). 내용은 그대로. `subprojects` 안에서는 `configure<JavaPluginExtension>`으로 씀. 빌드는 사용자 PC에서 확인 필요 | 12/29 |
+| `jobfinder-app/…/posting/PostingEntity.java` | `statusAt`이 `LocalDate`, 생성·변경 방법 없음, `status` 기본값 없음 | 시각이 잘리고, 값을 넣을 수 없고, null INSERT로 실패 | `OffsetDateTime`, `@NoArgsConstructor(PROTECTED)`, `static from(Posting)`(sig 계산, `status = "미작성"`), `updateFrom(Posting)` | 12/30 |
+| `jobfinder-app/…/posting/PostingService.java` | 저장 메서드가 없었음(1-1) | — | `saveAll`: `findByPostingKey`로 있으면 `updateFrom`, 없으면 `from`. 클래스는 `readOnly`, 메서드만 `@Transactional` | 12/30 |
+| `jobfinder-app/…/posting/PostingController.java`, `PostingService.java` | 전체 목록만 있었음(1-3) | 공고가 늘면 응답이 커짐 | `GET /postings` + `Pageable` → `findAll(pageable).map(PostingTitle::from)` | 12/30 |
+| `jobfinder-core/…/core/common/util/` | 날짜·HTML 정리가 수집기 저장소에 있었음 | 사이트와 무관한 처리라 다른 수집기도 씀 | `DateUtils`·`HtmlUtils`를 core로, jsoup 의존도 core로 | 12/30 |
 
 ## DB·엔티티·API
 
@@ -45,6 +49,7 @@
 | 12/29 16:31 | 보완 필요 | `PostingSource` 상수 제거 확인. `@ConfigurationProperties` 위치 문제 새로 발견. 엔티티·저장·조회는 12/30·12/31 예정 |
 | 12/29 17:16 | 보완 필요 | 이 저장소의 변경 없음. 설정 클래스 등록이 그대로 남음 |
 | 12/29 21:59 | 보완 필요 | `@ConfigurationPropertiesScan`으로 설정 등록 해결(커밋 전). 엔티티·저장·조회는 12/30·12/31 예정 |
+| 12/30 16:09 | 보완 필요 | 엔티티·저장·페이지 API 구현. 남은 반복: 설정 import 문법(5회), `makeSig` 원본과 다름(6회). 테스트 전 |
 
 ## 배운 점
 
