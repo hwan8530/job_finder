@@ -22,6 +22,10 @@
 | `jobfinder-app/…/posting/PostingService.java` | 저장 메서드가 없었음(1-1) | — | `saveAll`: `findByPostingKey`로 있으면 `updateFrom`, 없으면 `from`. 클래스는 `readOnly`, 메서드만 `@Transactional` | 12/30 |
 | `jobfinder-app/…/posting/PostingController.java`, `PostingService.java` | 전체 목록만 있었음(1-3) | 공고가 늘면 응답이 커짐 | `GET /postings` + `Pageable` → `findAll(pageable).map(PostingTitle::from)` | 12/30 |
 | `jobfinder-core/…/core/common/util/` | 날짜·HTML 정리가 수집기 저장소에 있었음 | 사이트와 무관한 처리라 다른 수집기도 씀 | `DateUtils`·`HtmlUtils`를 core로, jsoup 의존도 core로 | 12/30 |
+| `jobfinder-app/src/main/resources/application.yaml` | `import:` 아래에 `optional: classpath:…`로 써서 수집기 설정이 안 읽힘 (지적 5회) | YAML에서 `optional`이 키가 되어 `spring.config.import` 값이 아니게 됨 | `import: "optional:classpath:collectors.yaml"` | 12/30 |
+| `jobfinder-core/…/core/common/util/StringUtils.java` 등 | `makeSig`가 원본과 다른 값(`replaceFirst`, `"\b"`, 플래그 없음, 별칭 없음) (지적 6회) | Python `re.sub`는 모두 바꾸고, 자바 문자열 `\b`는 백스페이스 | `replaceAll`, `\\bsw\\b`, `SIG_NOISE`에 `FLAGS`. 별칭을 쓰는 함수는 `CompanyNormalizer`(별칭 보관)로, sig 계산은 `SigMaker`로 나눔(순환 의존 없이 `SigMaker` → `CompanyNormalizer` 한 방향). 빈은 app의 `JobfinderConfiguration`, 별칭 값은 비공개 `collectors.yaml`. `우아한형제들`·`abc`·별칭 사례가 원본과 같아짐(실행해 확인) | 12/30 |
+| `jobfinder-app/…/posting/PostingEntity.java`, `PostingService.java` | 엔티티가 sig를 직접 계산함 | 별칭이 설정값이 되면 엔티티가 설정을 알아야 함 | Service가 `SigMaker`로 계산해 `from(p, sig)`로 넘김 | 12/30 |
+| `jobfinder-app/…/posting/PostingDTO.java`, `PostingController.java` | 응답 필드 `company_name`, `GET /list`가 남아 있었음 | snake_case, 쓰지 않는 API | `companyName`, `/list` 삭제 | 12/30 |
 
 ## DB·엔티티·API
 
@@ -50,6 +54,7 @@
 | 12/29 17:16 | 보완 필요 | 이 저장소의 변경 없음. 설정 클래스 등록이 그대로 남음 |
 | 12/29 21:59 | 보완 필요 | `@ConfigurationPropertiesScan`으로 설정 등록 해결(커밋 전). 엔티티·저장·조회는 12/30·12/31 예정 |
 | 12/30 16:09 | 보완 필요 | 엔티티·저장·페이지 API 구현. 남은 반복: 설정 import 문법(5회), `makeSig` 원본과 다름(6회). 테스트 전 |
+| 12/30 23:10 | 보완 필요 | import 문법·`makeSig`·`SigMaker` 분리 해결. 남은 반복: 정규식 플래그(7회), `updateFrom`(2회). 테스트 전 |
 
 ## 배운 점
 

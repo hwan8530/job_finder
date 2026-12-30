@@ -8,7 +8,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 public class CompanyNormalizer {
-  private static final Pattern BRACKET_PATTERN = Pattern.compile("[\\(\\[](.*?)[\\)\\]]");
+  private static final Pattern BRACKET_PATTERN = Pattern.compile("[\\(\\[](.*?)[\\)\\]]", StringUtils.FLAGS);
 
   private final Map<String, String> aliases;
   public CompanyNormalizer(Map<String, String> aliases) {
