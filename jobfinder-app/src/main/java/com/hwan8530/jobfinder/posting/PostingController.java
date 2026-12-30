@@ -1,7 +1,6 @@
 package com.hwan8530.jobfinder.posting;
 
 import com.hwan8530.jobfinder.posting.PostingDTO.PostingTitle;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

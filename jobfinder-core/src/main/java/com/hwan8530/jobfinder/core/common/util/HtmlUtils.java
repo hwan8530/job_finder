@@ -1,6 +1,5 @@
 package com.hwan8530.jobfinder.core.common.util;
 
-import java.util.Optional;
 import java.util.regex.Pattern;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
